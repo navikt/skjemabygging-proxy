@@ -31,7 +31,7 @@ Both leave existing shell variables unchanged and use the configured `HTTP_PROXY
 `HTTPS_PROXY` and `NO_PROXY` settings for Node fetch requests.
 Use literal values in `.env`. Node does not expand `${VAR}` references or run `$(command)`.
 Tests load `test/test.env` instead of your root `.env`.
-The service and tests use native Node 24 ESM. For one-off scripts, use `import()`
+The service and tests use native Node 26 ESM. For one-off scripts, use `import()`
 or `node --input-type=module` instead of `require()`. To preload the optional
 `.env` before static imports, use `node --import ./src/loadEnv.js src/index.js`;
 `yarn dev` already does this.
