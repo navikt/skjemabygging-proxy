@@ -1,6 +1,8 @@
-FROM node:24.22.3-alpine
+FROM node:26.13.1-alpine
 
 ENV NODE_USE_ENV_PROXY=1
+
+RUN npm install --no-audit --no-fund -g yarn@1.22.22 && npm cache clean --force
 
 COPY package.json ./
 COPY yarn.lock ./

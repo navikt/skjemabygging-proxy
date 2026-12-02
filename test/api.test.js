@@ -123,9 +123,19 @@ describe("cover page proxy", () => {
             assert.deepEqual(response.body, {status: "UP"});
         }
         const metrics = await supertest(app).get("/internal/prometheus").expect(200);
-        assert.match(metrics.text, /http_request_duration_seconds/);
+        assert.match(metrics.text, /^http_request_duration_seconds_bucket\{(?=[^}]*le="20")(?=[^}]*status_code="200")(?=[^}]*method="GET")(?=[^}]*path="\/internal\/health\/liveness")[^}]*\}/m);
+        assert.match(metrics.text, /^http_request_duration_seconds_count\{(?=[^}]*status_code="200")(?=[^}]*method="GET")(?=[^}]*path="\/internal\/health\/liveness")[^}]*\}/m);
+        assert.match(metrics.text, /^up 1$/m);
+        assert.match(metrics.text, /^process_cpu_seconds_total /m);
         assert.equal(introspection.requests.length, 0);
         assert.equal(sts.requests.length, 0);
         assert.equal(generator.requests.length, 0);
+    });
+
+    it("records bounded path, method and status_code labels for proxied requests", async () => {
+        await get("/foersteside").expect(200);
+        const metrics = await supertest(app).get("/internal/prometheus").expect(200);
+        assert.match(metrics.text, /^http_request_duration_seconds_bucket\{(?=[^}]*le="20")(?=[^}]*status_code="200")(?=[^}]*method="GET")(?=[^}]*path="\/foersteside")[^}]*\}/m);
+        assert.match(metrics.text, /^http_request_duration_seconds_count\{(?=[^}]*status_code="200")(?=[^}]*method="GET")(?=[^}]*path="\/foersteside")[^}]*\}/m);
     });
 });
